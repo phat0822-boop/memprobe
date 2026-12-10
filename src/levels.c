@@ -19,15 +19,71 @@
 #include "memprobe.h"
 #include <stdlib.h>
 
-int cmd_levels(const char *csv_path) {
-    FILE *csv = open_csv(csv_path,
+int cmd_levels(const char *csv_path)
+{
+    FILE *csv = open_csv(
+        csv_path,
         "working_set_bytes,ns_per_access,cycles_per_access,reps");
-    if (csv_path && !csv) return 1;
 
-    /* TODO: for ws = 1024; ws <= 256MiB; ws *= 1.25 ... */
-    (void)csv;
+    if (csv_path && !csv)
+        return 1;
 
-    fprintf(stderr, "cmd_levels: not implemented yet\n");
-    if (csv) fclose(csv);
-    return 1;
+    const size_t stride = 64;
+    const size_t max_ws = 256UL * 1024 * 1024;
+    const double ghz = 3.0;
+
+    double ws = 1024.0;
+
+    while ((size_t)ws <= max_ws) {
+        size_t working_set = (size_t)ws;
+        size_t n_nodes = working_set / stride;
+
+        if (n_nodes < 2) {
+            ws *= 1.25;
+            continue;
+        }
+
+        void *buf = malloc(n_nodes * stride);
+        if (!buf) {
+            perror("malloc");
+            if (csv)
+                fclose(csv);
+            return 1;
+        }
+
+        void *start = build_chain(buf, n_nodes, stride);
+        if (!start) {
+            free(buf);
+            ws *= 1.25;
+            continue;
+        }
+
+        size_t reps = n_nodes;
+
+        double ns = chase_ns_per_access(start, reps);
+        double cycles = ns * ghz;
+
+        printf("%zu,%.6f,%.6f,%zu\n",
+               working_set,
+               ns,
+               cycles,
+               reps);
+
+        if (csv) {
+            fprintf(csv,
+                    "%zu,%.6f,%.6f,%zu\n",
+                    working_set,
+                    ns,
+                    cycles,
+                    reps);
+        }
+
+        free(buf);
+        ws *= 1.25;
+    }
+
+    if (csv)
+        fclose(csv);
+
+    return 0;
 }

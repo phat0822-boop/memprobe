@@ -27,9 +27,45 @@
  *
  *  RETURNS: a pointer to any node in the cycle (the starting point).
  * -------------------------------------------------------------------- */
-void *build_chain(void *buf, size_t n_nodes, size_t stride) {
-    (void)buf; (void)n_nodes; (void)stride;
-    return NULL;   /* <-- replace */
+void *build_chain(void *buf, size_t n_nodes, size_t stride)
+{
+    if (n_nodes == 0 || buf == NULL || stride < sizeof(void *))
+        return NULL;
+
+    /* Create index array */
+    size_t *order = malloc(n_nodes * sizeof(size_t));
+    if (order == NULL)
+        return NULL;
+
+    for (size_t i = 0; i < n_nodes; i++)
+        order[i] = i;
+
+    /* Sattolo's algorithm */
+    for (size_t i = n_nodes - 1; i > 0; i--) {
+        size_t j = rand() % i;
+
+        size_t tmp = order[i];
+        order[i] = order[j];
+        order[j] = tmp;
+    }
+
+    /* Connect nodes according to shuffled order */
+    char *base = (char *)buf;
+
+    for (size_t i = 0; i < n_nodes - 1; i++) {
+        void **curr = (void **)(base + order[i] * stride);
+        void *next  = (void *)(base + order[i + 1] * stride);
+        *curr = next;
+    }
+
+    /* Last node points back to first */
+    void **last = (void **)(base + order[n_nodes - 1] * stride);
+    *last = (void *)(base + order[0] * stride);
+
+    void *start = (void *)(base + order[0] * stride);
+
+    free(order);
+    return start;
 }
 
 /* -----------------------------------------------------------------------

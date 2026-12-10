@@ -97,7 +97,39 @@ void *build_chain(void *buf, size_t n_nodes, size_t stride)
  *     scheduling only ever ADD time, so the minimum is the closest you
  *     get to the true cost. An average measures the noise too.
  * -------------------------------------------------------------------- */
-double chase_ns_per_access(void *start, size_t n_accesses) {
-    (void)start; (void)n_accesses;
-    return 0.0;   /* <-- replace */
+double chase_ns_per_access(void *start, size_t n_accesses)
+{
+    if (start == NULL || n_accesses == 0)
+        return 0.0;
+
+    const int trials = 5;
+    double best_ns = 1e100;
+
+    for (int t = 0; t < trials; t++) {
+        void *p = start;
+
+        /* Warm up */
+        for (size_t i = 0; i < n_accesses; i++)
+            p = *(void **)p;
+
+        double begin = now_seconds();
+
+        /* Timed pointer chasing */
+        p = start;
+        for (size_t i = 0; i < n_accesses; i++)
+            p = *(void **)p;
+
+        /* Compiler barrier from starter code */
+        __asm__ volatile("" : : "r"(p) : "memory");
+
+        double end = now_seconds();
+
+        double ns_per_access =
+            (end - begin) * 1e9 / (double)n_accesses;
+
+        if (ns_per_access < best_ns)
+            best_ns = ns_per_access;
+    }
+
+    return best_ns;
 }

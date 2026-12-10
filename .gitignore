@@ -1,20 +1,5 @@
-# Build outputs
 *.o
-*.a
-*.so
-*.dylib
-*.exe
-/build/
-/bin/
-
-# Editor and OS files
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Temporary logs; preserve committed experimental data
-*.tmp
-*.log
+memprobe
+build/
+site/
+__pycache__/

@@ -1,0 +1,85 @@
+name: restore-measurements
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  restore:
+    name: Restore original Linux artifacts for runs 5–7
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download original artifacts from measurement run 5
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 48576067946
+          pattern: measurement-*
+          path: incoming/run-5
+          merge-multiple: false
+
+      - name: Download original artifacts from measurement run 6
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 48576139061
+          pattern: measurement-*
+          path: incoming/run-6
+          merge-multiple: false
+
+      - name: Download original artifacts from measurement run 7
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 48576157690
+          pattern: measurement-*
+          path: incoming/run-7
+          merge-multiple: false
+
+      - name: Place original files in data folders
+        run: |
+          set -euo pipefail
+          found=0
+          for run in 5 6 7; do
+            for d in incoming/run-${run}/measurement-*/; do
+              [ -d "$d" ] || continue
+              label=$(basename "$d" | sed 's/^measurement-//')
+              dest="data/${label}/run-${run}"
+              mkdir -p "$dest"
+              cp "$d"* "$dest"/
+              echo "Restored $dest"
+              found=1
+            done
+          done
+          [ "$found" = 1 ] || { echo "::error::No original measurement artifacts were downloaded"; exit 1; }
+
+      - name: Commit recovered original results
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "Original runs are already present."
+            exit 0
+          fi
+          git commit -m "Restore original measurement artifacts for runs 5–7"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if git push origin HEAD:main; then
+              echo "Recovered results committed."
+              exit 0
+            fi
+            echo "Push attempt ${attempt} was rejected; rebasing on latest main."
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "::error::Could not commit recovered results after 10 attempts."
+          exit 1

@@ -52,7 +52,7 @@ int cmd_line(const char *csv_path)
 
         if (!start) {
             fprintf(stderr,
-                    "build_chain failed for stride %zu\\n",
+                    "build_chain failed for stride %zu\n",
                     stride);
             free(buf);
             continue;
@@ -67,14 +67,14 @@ int cmd_line(const char *csv_path)
 
         double ns = chase_ns_per_access(start, reps);
 
-        printf("%4zu,%.6f,%zu\\n",
+        printf("%4zu,%.6f,%zu\n",
                stride,
                ns,
                reps);
 
         if (csv) {
             fprintf(csv,
-                    "%zu,%.6f,%zu\\n",
+                    "%zu,%.6f,%zu\n",
                     stride,
                     ns,
                     reps);

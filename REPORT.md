@@ -85,3 +85,13 @@ This project successfully investigated memory hierarchy behavior on modern x86-6
 At the same time, the results demonstrate the difficulty of inferring exact hardware characteristics from timing measurements alone. Cache-line sizes reported by the operating system could not be confidently identified through the stride experiment, and cache boundary estimates obtained from automated knee-detection algorithms should be viewed only as approximations. Variations in processor models, cloud-hosted execution environments, measurement precision, and benchmark assumptions all influenced the observed results.
 
 Ultimately, the experiment confirms the fundamental importance of cache memory in modern computer performance. Access latency remained extremely low while data fit within cache structures and increased dramatically once accesses extended into larger cache levels or main memory. Although the exact cache boundaries were difficult to determine empirically, the overall trends strongly illustrate the core principle underlying memory hierarchy design: keeping frequently accessed data close to the processor is essential for achieving high performance.
+
+## References
+
+Bryant, Randal E., and David R. O'Hallaron. *Computer Systems: A Programmer's Perspective*. 3rd ed., Pearson, 2016. See Chapter 6, especially Sections 6.1–6.2 and 6.6.
+
+Mississippi Valley State University, Department of Mathematics, Computer and Information Sciences. *CS 321 Course Project: Step-by-Step Guide — memprobe*. Fall 2026. Course handout.
+
+Null, Linda, and Julia Lobur. *Essentials of Computer Organization and Architecture*. 6th ed., Jones & Bartlett Learning, 2023. See Chapter 6, especially Section 6.4.
+
+Sattolo, Sandra. “An Algorithm to Generate a Random Cyclic Permutation.” *Information Processing Letters*, vol. 22, no. 6, 1986, pp. 315–317. https://doi.org/10.1016/0020-0190(86)90073-6.

@@ -105,7 +105,7 @@ double chase_ns_per_access(void *start, size_t n_accesses)
     const int trials = 5;
     double best_ns = 1e100;
 
-    for (int t = 0; t < trials; t++) {
+    for (int t = 0; t < trials; t++){
         void *p = start;
 
         /* Warm up */

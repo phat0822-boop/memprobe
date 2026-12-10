@@ -1,51 +1,45 @@
-# Memory Hierarchy Measurement Report
+# memprobe: Measuring Memory Hierarchies Across Three Processor Architectures
 
-> Replace this outline with your own analysis of the actual measurements committed under `data/`. Target length: **1,500–2,500 words**, as specified by the course guide. Do not invent results or copy example numbers.
+**LeDarius Robinson** · CS 321 · Fall 2026 · [repository link](https://github.com/phat0822-boop/memprobe)
 
-## 1. Introduction
+> Delete these instructions as you write. Every number you state must come
+> from a file committed under `data/`. Aim for 1500–2500 words.
 
-Describe the goal of measuring memory behavior across x86-64 Linux, ARM64 Linux, and Apple Silicon. State the questions the experiment is intended to answer.
+## 1. What I measured and how
 
-## 2. Methodology
+Describe the two measurements (stride sweep, working-set sweep). Explain
+*why* the pointer chain is random and *why* you take the minimum rather than
+the mean. Say how many runs you collected and when.
 
-Describe the hardware/runner environments, benchmark approach, working-set sweep, stride sweep, timing procedure, repetitions, and any relevant controls. Explain how you handled warm-up and noisy measurements.
+## 2. Results
 
-## 3. Results by architecture
+For each architecture, include the figure and state what you found.
 
-### 3.1 x86-64 Linux
+![Comparison](site/plots/comparison.png)
 
-Insert observations based on the committed x86-64 runs. Identify the visible transitions/plateaus and their spread.
+| Architecture | Line size | First knee | Fastest | Slowest |
+|---|---|---|---|---|
+| x86_64-linux | | | | |
+| arm64-linux  | | | | |
+| arm64-apple  | | | | |
 
-### 3.2 ARM64 Linux
+## 3. Comparison
 
-Insert observations based on the committed ARM64 runs. Identify the visible transitions/plateaus and their spread.
+Which hierarchy is deeper? Which has the lowest latency at each level? Where
+do the three differ in a way that reflects a genuine design decision rather
+than measurement noise? Argue from your numbers.
 
-### 3.3 Apple Silicon
+## 4. Average memory access time
 
-Insert observations based on the committed Apple Silicon runs. Identify the visible transitions/plateaus and their spread.
+Compute AMAT from your measured latencies with a stated hit-rate assumption
+(Null §6.4). Say how sensitive the answer is to that assumption.
 
-## 4. Cross-architecture comparison
+## 5. What these measurements cannot support
 
-Compare the measured curves. Discuss at least two architecture differences that are supported by the collected evidence. Distinguish direct observations from explanations or hypotheses.
+**This section carries real marks.** These are shared virtual machines.
+Which of your conclusions are solid, which are suggestive, and which would
+need hardware you do not have? Use your own shaded bands as evidence.
 
-## 5. Average Memory Access Time (AMAT)
+## 6. References
 
-Show the AMAT calculation using the measured latencies and the hit-rate assumption specified by the assignment. Define every input and show the calculation. Do not substitute external or guessed latency values for measured values.
-
-## 6. Limitations and sources of uncertainty
-
-Discuss shared-runner variability, measurement overhead, compiler effects, environmental differences, and any limitations visible in the data.
-
-## 7. Conclusion
-
-Summarize what the experiment demonstrates and what cannot be concluded from the measurements.
-
-## Figure
-
-After the analysis workflow generates the plot, include it here:
-
-![Architecture comparison](site/plots/comparison.png)
-
-## Run provenance
-
-List the timestamps and commit hashes for the actual runs used in this report. Retain records for all runs as required by the course guide.
+Null; CS:APP; Sattolo's algorithm; anything else you consulted.

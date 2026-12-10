@@ -14,17 +14,77 @@
  *  WRITE one CSV row per stride:   stride_bytes,ns_per_access,reps
  * ======================================================================== */
 #include "memprobe.h"
+#include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
-int cmd_line(const char *csv_path) {
-    FILE *csv = open_csv(csv_path, "stride_bytes,ns_per_access,reps");
-    if (csv_path && !csv) return 1;
+int cmd_line(const char *csv_path)
+{
+    FILE *csv = open_csv(csv_path,
+                         "stride_bytes,ns_per_access,reps");
 
-    /* TODO: for stride in 4,8,...,1024 -- allocate, build_chain,
-     *       chase_ns_per_access, print and write a row.           */
-    (void)csv;
+    if (csv_path && !csv)
+        return 1;
 
-    fprintf(stderr, "cmd_line: not implemented yet\n");
-    if (csv) fclose(csv);
-    return 1;
+    /* Seed randomization once */
+    srand((unsigned)time(NULL));
+
+    const size_t working_set = 256UL * 1024 * 1024; /* 256 MiB */
+
+    for (size_t stride = 8; stride <= 1024; stride *= 2) {
+
+        size_t n_nodes = working_set / stride;
+
+        if (n_nodes < 2)
+            continue;
+
+        void *buf = malloc(n_nodes * stride);
+        if (!buf) {
+            perror("malloc");
+
+            if (csv)
+                fclose(csv);
+
+            return 1;
+        }
+
+        void *start = build_chain(buf, n_nodes, stride);
+
+        if (!start) {
+            fprintf(stderr,
+                    "build_chain failed for stride %zu\\n",
+                    stride);
+            free(buf);
+            continue;
+        }
+
+        /*
+         * One full traversal of the chain.
+         * chase_ns_per_access() performs the
+         * warm-up and five timing trials.
+         */
+        size_t reps = n_nodes;
+
+        double ns = chase_ns_per_access(start, reps);
+
+        printf("%4zu,%.6f,%zu\\n",
+               stride,
+               ns,
+               reps);
+
+        if (csv) {
+            fprintf(csv,
+                    "%zu,%.6f,%zu\\n",
+                    stride,
+                    ns,
+                    reps);
+        }
+
+        free(buf);
+    }
+
+    if (csv)
+        fclose(csv);
+
+    return 0;
 }

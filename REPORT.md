@@ -1,3 +1,19 @@
+# memprobe: Measuring Memory Hierarchies Across Three Processor Architectures
+
+**LeDarius Robinson** · CS 321 · Fall 2026
+
+## Methodology
+
+Measurements were run on x86-64 Linux, ARM64 Linux, and Apple Silicon GitHub Actions runners. Each run recorded operating-system processor and cache details. The benchmark used a randomized circular pointer chain: each node pointed to the next, and the final node to the first, making accesses depend on preceding pointer loads. Linux CPU affinity was best-effort.
+
+The cache-line test used a 256 MiB working set and strides of 8–1,024 bytes; node count changed with stride. The cache-level test held stride at 64 bytes and increased working-set size by 1.25×, from 1 KiB to 256 MiB.
+
+Each of the five trials began with an untimed warm-up traversal and was followed by a timed traversal using a monotonic clock. Latency (ns/access) equaled elapsed seconds × 1,000,000,000 ÷ memory accesses. The minimum trial latency, not the average, was reported. Cache-level results were also converted to estimated cycles using an assumed 3.0 GHz frequency, not a measured CPU frequency.
+
+All available runs were collected December 10, 2026, on shared cloud runners; processor models and system load could vary.
+
+---
+
 ## Analysis and Discussion
 
 This project examined memory hierarchy behavior across several modern computing platforms using the `memprobe` benchmark. Measurements were collected from x86-64 Linux, ARM64 Linux, and Apple Silicon systems, with repeated runs performed where possible. The goal was to investigate cache behavior through cache-line stride experiments and cache-level latency measurements, then compare the observed performance characteristics with the cache hierarchy information reported by the operating system. Although the experiment successfully collected a substantial amount of data, the results also demonstrate the challenges of inferring underlying hardware properties from timing measurements alone, particularly when measurements are performed on shared cloud-hosted systems with varying processor models.
@@ -70,13 +86,30 @@ Finally, the benchmark measures latency but does not directly measure cache hit 
 
 The standard AMAT equation requires cache hit times, cache miss rates, and memory access penalties:
 
-```math
-AMAT = T_{L1} + MR_{L1}(T_{L2} + MR_{L2}(T_{L3} + MR_{L3}T_{memory}))
+```text
+AMAT = T_L1 + MR_L1 × (T_L2 + MR_L2 × (T_L3 + MR_L3 × T_memory))
 ```
 
-The measurements collected in this project provide estimates of access latency at different working-set sizes, but they do not directly provide miss rates or memory penalties. Therefore, any numerical AMAT calculation would require assumptions about cache behavior that were not measured experimentally. Reporting a specific AMAT value without explicitly stating those assumptions would be misleading.
+The benchmark measures latency at different working-set sizes, but it does not directly measure cache hit rates or miss rates. A numerical AMAT therefore requires stated assumptions. The following calculation is illustrative and must not be interpreted as a directly measured AMAT.
 
-The data instead offers indirect insight into memory performance by showing how latency grows as working sets exceed successively larger cache structures. This information complements, but does not replace, a complete AMAT analysis.
+For Run 9 on x86-64 Linux, the following measured working-set latencies are used as approximate proxies for the hierarchy levels. They are not isolated measurements of individual cache-hit penalties.
+
+| Simplified model role | Run 9 working set | Measured latency proxy |
+|---|---:|---:|
+| L1-like | 29,103 bytes | 1.301762 ns |
+| L2-like | 71,054 bytes | 3.718919 ns |
+| L3-like | 2,524,354 bytes | 16.121416 ns |
+| Memory-like (beyond L3) | 71,746,481 bytes | 122.685210 ns |
+
+For this example, assume local hit rates of 95% at L1, 90% at L2, and 95% at L3. These are assumptions, not measured rates; the corresponding local miss rates are 5%, 10%, and 5%.
+
+```text
+AMAT = T_L1 + MR_L1 × (T_L2 + MR_L2 × (T_L3 + MR_L3 × T_memory))
+AMAT = 1.301762 + 0.05 × (3.718919 + 0.10 × (16.121416 + 0.05 × 122.685210))
+AMAT = 1.598986 ns ≈ 1.60 ns
+```
+
+**The estimated 1.60 ns is an illustrative, assumption-based result, not an experimentally measured AMAT.** The benchmark did not measure the assumed hit/miss rates, and the working-set latencies are proxies rather than isolated cache-level penalties. These assumptions limit the precision and generalizability of the result.
 
 ### Conclusion
 

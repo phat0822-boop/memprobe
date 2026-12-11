@@ -10,10 +10,6 @@ The cache-line test used a 256 MiB working set and strides of 8–1,024 bytes; n
 
 Each of the five trials began with an untimed warm-up traversal and was followed by a timed traversal using a monotonic clock. Latency (ns/access) equaled elapsed seconds × 1,000,000,000 ÷ memory accesses. The minimum trial latency, not the average, was reported. Cache-level results were also converted to estimated cycles using an assumed 3.0 GHz frequency, not a measured CPU frequency.
 
-All available runs were collected December 10, 2026, on shared cloud runners; processor models and system load could vary.
-
----
-
 ## Analysis and Discussion
 
 This project examined memory hierarchy behavior across several modern computing platforms using the `memprobe` benchmark. Measurements were collected from x86-64 Linux, ARM64 Linux, and Apple Silicon systems, with repeated runs performed where possible. The goal was to investigate cache behavior through cache-line stride experiments and cache-level latency measurements, then compare the observed performance characteristics with the cache hierarchy information reported by the operating system. Although the experiment successfully collected a substantial amount of data, the results also demonstrate the challenges of inferring underlying hardware properties from timing measurements alone, particularly when measurements are performed on shared cloud-hosted systems with varying processor models.

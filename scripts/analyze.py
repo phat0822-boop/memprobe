@@ -64,6 +64,10 @@ def load(root: Path):
 def pooled(frames, key, value):
     """Median and spread of `value` at each `key`, across runs."""
     allf = pd.concat(frames, ignore_index=True)
+    # A zero ns/access value is below the effective timer resolution, not a
+    # physically possible zero-latency memory access. Exclude it from plotted
+    # statistics while preserving every original measurement CSV unchanged.
+    allf = allf[pd.to_numeric(allf[value], errors="coerce") > 0]
     g = allf.groupby(key)[value]
     return pd.DataFrame({"med": g.median(), "lo": g.min(),
                          "hi": g.max(), "n": g.count()}).reset_index()
@@ -138,7 +142,7 @@ def main(argv):
             ax.semilogx(p.stride_bytes, p.med, base=2, color=col, lw=1.6, marker="s", ms=4)
             ax.set_xlabel("stride (bytes, log scale)")
             ax.set_ylabel("latency (ns per access)")
-            ax.set_title(f"{arch} — stride sweep; the knee is the cache line size")
+            ax.set_title(f"{arch} — stride sweep; cache-line boundary may appear as a transition")
             ax.grid(alpha=.3, which="both", ls=":")
             fig.tight_layout()
             fig.savefig(plots / f"{arch}-line.png", dpi=150)
@@ -169,7 +173,12 @@ def main(argv):
         md = site / "summary.md"
         md.write_text("# Measurement summary\n\n"
                       "Pooled across every committed run. Latencies from shared\n"
-                      "virtual machines: treat the spread as real uncertainty.\n\n"
+                      "virtual machines: treat the spread as real uncertainty. The shaded\n"
+                      "bands show the observed minimum-to-maximum range at each x-value.\n\n"
+                      "**Timer-resolution note:** non-positive ns/access observations were\n"
+                      "excluded from plotted summaries because a reported 0 ns is below\n"
+                      "the effective timer resolution, not a physically possible zero-latency\n"
+                      "access. The raw measurements remain unchanged in data/.\n\n"
                       + df.to_markdown(index=False) + "\n")
         print("\n" + df.to_string(index=False))
         print(f"\n  wrote {md}")

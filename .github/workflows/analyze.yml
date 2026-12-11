@@ -14,6 +14,11 @@ name: analyze
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'data/**'
+      - 'scripts/analyze.py'
+      - '.github/workflows/analyze.yml'
 
 permissions:
   contents: write
